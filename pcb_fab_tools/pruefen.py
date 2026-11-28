@@ -32,6 +32,8 @@ def drc(p, tmp):
     befunde = []
     for schluessel in ("violations", "unconnected_items", "schematic_parity"):
         for v in d.get(schluessel) or []:
+            if v.get("type") in p.drc_ausnahmen:
+                continue
             befunde.append(f"DRC {v.get('severity', '?')}: {v['description']} | {_orte(v)}")
     return befunde
 
