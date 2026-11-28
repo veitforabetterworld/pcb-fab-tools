@@ -6,6 +6,10 @@
     name = "gehaeuse"                        # Standard: Dateiname der .scad
     parameter = { teil = "gehaeuse", fn = 96 }   # wird zu -D teil="gehaeuse" -D fn=96
 
+Zusätzliche Aufrufoptionen für alle Teile (z. B. schnelleres Backend ab OpenSCAD 2025):
+
+    stl_optionen = ["--backend=manifold"]
+
 OpenSCAD wird über OPENSCAD, den PATH oder die Windows-Standardinstallation gefunden.
 """
 
@@ -50,7 +54,7 @@ def erzeugen(repo, roh, namen):
             continue
         datei = os.path.join(repo, t.get("datei") or os.path.join(roh.get("ausgabe", "build"), "stl", name + ".stl"))
         os.makedirs(os.path.dirname(datei), exist_ok=True)
-        args = [exe, "-o", datei]
+        args = [exe, *roh.get("stl_optionen", []), "-o", datei]
         for k, v in (t.get("parameter") or {}).items():
             args += ["-D", f"{k}={_wert(v)}"]
         print(f"[stl] {name} -> {os.path.relpath(datei, repo)}", flush=True)
