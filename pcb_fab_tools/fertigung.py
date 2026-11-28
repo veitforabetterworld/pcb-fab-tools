@@ -100,7 +100,7 @@ def bestueckung(p, pcb, board, ziel):
     gruppen = {}
     for ref, t in jlc.items():
         gruppen.setdefault((t["wert"], t["footprint"], t["lcsc"]), []).append(ref)
-    bom = [[w, ",".join(sorted(refs, key=natuerlich)), fp, lcsc]
+    bom = [[w, ",".join(sorted(refs, key=natuerlich)), p.bom_footprint.get(lcsc, fp), lcsc]
            for (w, fp, lcsc), refs in sorted(gruppen.items(), key=lambda kv: natuerlich(min(kv[1], key=natuerlich)))]
     _csv(os.path.join(ziel, f"{p.stamm}-bom.csv"), ["Comment", "Designator", "Footprint", "LCSC Part #"], bom)
 
@@ -117,8 +117,12 @@ def bestueckung(p, pcb, board, ziel):
 
 def dokumente(p, pcb, board, ziel):
     if p.step:
-        kicad.run("pcb", "export", "step", "--drill-origin", "--subst-models", "-f", *kicad.modell_var(),
-                  "-o", os.path.join(ziel, f"{p.stamm}.step"), pcb)
+        r = kicad.run("pcb", "export", "step", "--drill-origin", "--subst-models", "-f", *kicad.modell_var(),
+                      "-o", os.path.join(ziel, f"{p.stamm}.step"), pcb, fehler_ok=True)
+        if r.returncode != 0:
+            # z. B. Bauteile, die nur ein VRML-Modell haben: STEP ist Beiwerk, Fertigungsdaten bleiben gültig
+            grund = [z for z in (r.stdout + r.stderr).splitlines() if "VRML" in z or "rror" in z][:3]
+            print(f"[{p.name}] Hinweis: STEP nicht erzeugt ({'; '.join(grund) or r.returncode})")
     if p.schaltplan_pdf and p.sch:
         kicad.run("sch", "export", "pdf", "-o", os.path.join(ziel, f"{p.stamm}-schaltplan.pdf"), p.sch)
     if p.bestueckungsplan:

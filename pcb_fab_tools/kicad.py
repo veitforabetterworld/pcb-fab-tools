@@ -83,9 +83,11 @@ def modell_var():
     return ["--define-var", f"KICAD10_3DMODEL_DIR={m}"] if m else []
 
 
-def run(*args, still=True):
-    """kicad-cli ausführen. Bei Fehler wird die Ausgabe gezeigt und abgebrochen."""
+def run(*args, still=True, fehler_ok=False):
+    """kicad-cli ausführen. Bei Fehler wird die Ausgabe gezeigt und abgebrochen (fehler_ok: nur zurückgeben)."""
     r = subprocess.run([*cli(), *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode != 0 and fehler_ok:
+        return r
     if r.returncode != 0:
         sys.stderr.write(r.stdout + r.stderr)
         raise SystemExit(f"kicad-cli {' '.join(args[:3])} fehlgeschlagen ({r.returncode})")

@@ -8,6 +8,7 @@ Aufbau (alle Schlüssel außer `pcb` sind optional):
     "100nF|C_0402_1005Metric" = "C1525"     # "Wert|Footprint" oder Referenz ("R1")
     [drehung]                               # zusätzliche Gehäuse-Regeln (Regex -> Grad)
     [drehung_lcsc]                          # Drehkorrektur für einzelne LCSC-Teile
+    [bom_footprint]                         # LCSC -> Footprint-Name in der BOM (JLC-Bibliotheksname, gleiches Land Pattern)
 
     [platinen.name]
     pcb = "hardware/name.kicad_pcb"
@@ -78,6 +79,7 @@ class Platine:
     lcsc: dict = field(default_factory=dict)
     drehung: dict = field(default_factory=dict)
     drehung_lcsc: dict = field(default_factory=dict)
+    bom_footprint: dict = field(default_factory=dict)
     panel: dict = field(default_factory=dict)
 
     @property
@@ -153,6 +155,7 @@ def laden(repo=None):
             for muster, grad in quelle.items():
                 werte["drehung"].setdefault(muster, grad)
         werte["drehung_lcsc"] = {**roh.get("drehung_lcsc", {}), **p.get("drehung_lcsc", {})}
+        werte["bom_footprint"] = {**roh.get("bom_footprint", {}), **p.get("bom_footprint", {})}
         platinen.append(Platine(name=name, repo=repo, ausgabe=ausgabe, **werte))
     return repo, roh, platinen
 
