@@ -7,8 +7,6 @@ Notfalls überspringen:          git commit --no-verify
 import os
 import subprocess
 
-from .pruefen import pruefen
-
 
 def _git(repo, *args):
     return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, encoding="utf-8").stdout
@@ -32,6 +30,7 @@ def pre_commit(repo, platinen):
         for d in offen:
             print("  " + d)
         return 1
+    from .pruefen import pruefen   # braucht pcbnew, erst hier laden (hook-Befehl läuft ohne)
     print(f"pre-commit: prüfe {', '.join(p.name for p in betroffen)}", flush=True)
     ok = all([pruefen(p) for p in betroffen])
     if not ok:
