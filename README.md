@@ -1,0 +1,89 @@
+# pcb-fab-tools
+
+Gemeinsame Werkzeuge für meine KiCad-10-Projekte: Prüfung (DRC/ERC), Fertigungsdaten für JLCPCB, Panel,
+README-Bild und STL aus OpenSCAD. Jedes Projekt bindet das Repo als Git-Submodul unter `tools/kicad` ein und
+beschreibt seine Platinen in einer `platinen.toml`. Im Projekt-Repo liegen nur Quellen; alles, was diese
+Werkzeuge erzeugen, landet im ignorierten Ordner `build/`.
+
+## Einbinden
+
+```sh
+git submodule add https://github.com/veitforabetterworld/pcb-fab-tools.git tools/kicad
+cp tools/kicad/vorlagen/platinen.toml .          # anpassen
+cat tools/kicad/vorlagen/gitignore >> .gitignore
+python tools/kicad/pft.py hook                   # pre-commit-Hook in diesem Klon einrichten
+```
+
+Klonen eines Projekts mit Submodul: `git clone --recurse-submodules …` oder danach `git submodule update --init`.
+
+## Befehle
+
+```sh
+python tools/kicad/pft.py liste                  # Platinen aus platinen.toml
+python tools/kicad/pft.py check  [platine …]     # DRC (+ Schaltplan-Parität, ERC, Zusatzprüfung)
+python tools/kicad/pft.py export [platine …]     # check, danach Fertigungsdaten nach build/<platine>/
+python tools/kicad/pft.py panel  [platine …]     # Panel + Gerber-ZIP nach build/<platine>/
+python tools/kicad/pft.py render [platine …]     # das eine README-Bild (readme_bild) neu rendern
+python tools/kicad/pft.py gen    [platine …]     # nur Generator-Platinen neu erzeugen
+python tools/kicad/pft.py stl    [teil …]        # OpenSCAD-Teile aus [[stl]] als STL
+```
+
+Ohne Namen gilt ein Befehl für alle Platinen. `pft.py` läuft mit jedem Python 3.11+ und startet sich für alles,
+was `pcbnew` braucht, selbst im Python der KiCad-Installation neu.
+
+KiCad wird gesucht über `KICAD_CLI`/`KICAD_PYTHON`, ein extrahiertes AppImage (`KICAD_APPDIR` oder
+`~/.local/share/kicad/squashfs-root`), die Windows-Installation unter `%LOCALAPPDATA%\Programs\KiCad` bzw.
+`%ProgramFiles%\KiCad` (neueste Version) oder den `PATH`. OpenSCAD über `OPENSCAD`, den `PATH` oder
+`%ProgramFiles%\OpenSCAD`.
+
+## Grundsätze
+
+- **Quelle ist die KiCad-Datei.** Geroutet wird von Hand in KiCad, kein Autorouter. `.kicad_pcb`, `.kicad_sch`,
+  `.kicad_pro`, `.kicad_dru` und eigene Bibliotheken liegen in Git.
+- **Generator-Platinen** (`erzeugen = [...]`) sind die Ausnahme für echte parametrische Entwürfe (Raster,
+  berechnete Geometrie). Dort ist das Skript die Quelle; die `.kicad_pcb` wird vor jedem `check`/`export`
+  neu erzeugt und gehört nicht in Git.
+- **Prüfung ist streng:** Fehler und Warnungen aus DRC, Schaltplan-Parität und ERC brechen ab. Erlaubte Ausnahmen
+  gehören in die Projektdateien (Regeln in `.kicad_dru`, ausgeschlossene Meldungen und ERC-Pin-Matrix in
+  `.kicad_pro`), damit KiCad und Skript dasselbe melden. `export` schreibt nur bei sauberem `check`.
+- **Ein Ursprung für alles:** Gerber, Bohrdaten, CPL und STEP beziehen sich auf die linke untere Ecke des Umrisses.
+  Das Werkzeug setzt ihn in einer Arbeitskopie (`.pft-*`, wird danach gelöscht), in KiCad muss nichts gepflegt
+  werden.
+- **LCSC-Nummern** stehen im Symbolfeld `LCSC` (wandert mit „PCB aus Schaltplan aktualisieren“ in den
+  Footprint). Für ältere Platinen ohne Feld gibt es die Tabelle `[lcsc]` in `platinen.toml`.
+- **Eingecheckt wird pro Platine genau ein Bild** fürs README (`pft.py render`).
+
+## Ausgabe von `export`
+
+| Datei | Inhalt |
+|---|---|
+| `<stamm>-gerber.zip` | Gerber aller Kupferlagen, Paste, Silk, Maske, Umriss; Excellon PTH/NPTH getrennt, Bohrplan |
+| `<stamm>-bom.csv` | JLCPCB-Stückliste: Teile mit LCSC-Nummer, die JLC bestückt |
+| `<stamm>-cpl.csv` | JLCPCB-Bestückungsdatei, Drehung auf die JLC-Modelle korrigiert |
+| `<stamm>-handbestueckung.csv` | alle übrigen Teile zum Selbstlöten |
+| `<stamm>.step` | 3D-Modell (`step = false` schaltet ab) |
+| `<stamm>-schaltplan.pdf` | falls es eine `.kicad_sch` gibt |
+| `<stamm>-bestueckungsplan.pdf` | Fab-Lagen mit Referenzen, je Seite eine Seite |
+| `<stamm>-oben.png`, `-unten.png` | 3D-Ansichten |
+
+JLC bestückt ein Teil, wenn es eine LCSC-Nummer hat, nicht DNP ist, nicht unter `hand` steht und SMD ist
+(Durchsteckteile nur mit `jlc_tht = true`). Drehkorrektur: zuerst `drehung_lcsc` (einzelne Teile), dann die
+Gehäuse-Regeln aus `drehung` (Platine, Repo, Standard in `pcb_fab_tools/konfig.py`). `padmitte` setzt für einzelne
+LCSC-Teile die Mitte des Padfelds statt des Footprint-Ankers in die CPL.
+
+## platinen.toml
+
+Siehe [`vorlagen/platinen.toml`](vorlagen/platinen.toml) und die Docstrings in
+[`pcb_fab_tools/konfig.py`](pcb_fab_tools/konfig.py), [`panel.py`](pcb_fab_tools/panel.py) und
+[`stl.py`](pcb_fab_tools/stl.py).
+
+## KiCad-10-Fallen (pcbnew)
+
+- Nach `board.Remove()` nicht weiter über dieselbe Sammlung iterieren (Absturz): erst `list(...)` bilden.
+- `FOOTPRINT.Duplicate(False)` braucht das Argument, andere Elemente `Duplicate()` ohne.
+- `BOARD.GetBoardPolygonOutlines(poly, False)` braucht das zweite Argument;
+  `GetBoardEdgesBoundingBox()` zählt die halbe Linienbreite mit.
+
+## Lizenz
+
+[PolyForm Noncommercial 1.0.0](LICENSE).

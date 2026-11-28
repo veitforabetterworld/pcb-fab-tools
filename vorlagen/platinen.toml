@@ -1,0 +1,34 @@
+# Platinen dieses Repos für pcb-fab-tools (python tools/kicad/pft.py …)
+ausgabe = "build"
+
+# Rückfall-Tabelle für Platinen ohne Feld „LCSC“: "Wert|Footprint" oder Referenz -> LCSC-Nummer
+[lcsc]
+# "100nF|C_0402_1005Metric" = "C1525"
+
+# Zusätzliche Drehkorrektur für JLCPCB: Gehäuse-Regex -> Grad bzw. LCSC-Nummer -> Grad
+[drehung]
+[drehung_lcsc]
+
+[platinen.beispiel]
+pcb = "hardware/beispiel/beispiel.kicad_pcb"
+readme_bild = "hardware/beispiel/beispiel.png"
+readme_ansicht = "oben"        # oben, unten, iso
+# erzeugen = ["scripts/gen.py", "variante"]   # nur Generator-Platinen
+# ohne_ebenen = ["B.Silkscreen"]
+# ohne_teil = ["E*"]           # Kupfer-Footprints ohne Bauteil
+# hand = ["J1"]                # trotz LCSC-Nummer selbst löten
+# step = false
+# pruefung = ["hardware/beispiel/pruefe.py"]
+
+# [platinen.beispiel.panel]    # siehe pcb_fab_tools/panel.py
+# spalt = 2.0
+# rahmen = [3.0, 4.0]
+# max = [100.0, 100.0]
+# kopien = [{ x = 5.0, y = 6.0, drehung = 0, stege = "standard" }]
+# [platinen.beispiel.panel.stege]
+# standard = [["oben", 7.0], ["links", 15.0]]
+
+# [[stl]]
+# scad = "gehaeuse/gehaeuse.scad"
+# parameter = { teil = "deckel" }
+# name = "deckel"

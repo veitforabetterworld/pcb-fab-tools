@@ -1,0 +1,12 @@
+
+# pcb-fab-tools: erzeugte Dateien (python tools/kicad/pft.py export|panel|stl)
+build/
+.pft-*
+# KiCad: lokale Dateien
+*.kicad_prl
+*.lck
+fp-info-cache
+*-backups/
+_autosave-*
+.history/
+__pycache__/
