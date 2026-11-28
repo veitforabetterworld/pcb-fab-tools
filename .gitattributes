@@ -1,0 +1,5 @@
+hooks/* text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+vorlagen/* text eol=lf
