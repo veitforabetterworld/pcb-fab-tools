@@ -26,8 +26,6 @@ Aufbau (alle Schlüssel außer `pcb` sind optional):
     readme_bild = "bilder/platine.png"
     readme_ansicht = "oben"                 # oben, unten, iso
     pruefung = ["hardware/pruefe_design.py"] # zusätzliche Prüfung, läuft mit KiCad-Python, Argument: Pfad der .kicad_pcb
-    drc_ausnahmen = ["lib_footprint_issues"] # NUR für Generator-Platinen, deren .kicad_pro der Generator neu schreibt:
-                                            # DRC-Meldungstypen, die nicht zählen. Sonst Ausnahmen in .kicad_pro/.kicad_dru.
     [platinen.name.lcsc]                    # wie oben, nur für diese Platine (hat Vorrang)
     [platinen.name.drehung]
     [platinen.name.drehung_lcsc]
@@ -75,7 +73,6 @@ class Platine:
     readme_bild: str = ""
     readme_ansicht: str = "oben"
     pruefung: list = field(default_factory=list)
-    drc_ausnahmen: list = field(default_factory=list)
     lcsc: dict = field(default_factory=dict)
     drehung: dict = field(default_factory=dict)
     drehung_lcsc: dict = field(default_factory=dict)
@@ -141,9 +138,6 @@ def laden(repo=None):
         fremd = set(p) - bekannte
         if fremd:
             raise SystemExit(f"{DATEI}: [platinen.{name}] unbekannte Schlüssel: {', '.join(sorted(fremd))}")
-        if p.get("drc_ausnahmen") and not p.get("erzeugen"):
-            raise SystemExit(f"{DATEI}: [platinen.{name}] drc_ausnahmen nur für Generator-Platinen; "
-                             "sonst Ausnahmen in .kicad_pro/.kicad_dru eintragen")
         werte = dict(p)
         werte["pcb"] = os.path.join(repo, p["pcb"])
         if "readme_bild" in p:

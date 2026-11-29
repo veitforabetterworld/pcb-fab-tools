@@ -1,8 +1,8 @@
 """check: DRC (Zonen neu gefüllt, mit Schaltplan-Parität, falls es einen Schaltplan gibt) und ERC.
 
-Fehler UND Warnungen zählen als Befund. Erlaubte Ausnahmen gehören in die Projektdateien
-(Regeln in <platine>.kicad_dru, ausgeschlossene Meldungen und ERC-Pin-Matrix in <platine>.kicad_pro),
-damit KiCad-Oberfläche und Skript dasselbe melden.
+Fehler UND Warnungen zählen als Befund. Ausnahmen gibt es nicht: ausgeschlossene DRC-/ERC-Meldungen
+in <platine>.kicad_pro sind selbst ein Befund. Befunde werden in der Platine behoben; Fertigungsregeln
+stehen in <platine>.kicad_dru.
 """
 
 import json
@@ -32,8 +32,6 @@ def drc(p, tmp):
     befunde = []
     for schluessel in ("violations", "unconnected_items", "schematic_parity"):
         for v in d.get(schluessel) or []:
-            if v.get("type") in p.drc_ausnahmen:
-                continue
             befunde.append(f"DRC {v.get('severity', '?')}: {v['description']} | {_orte(v)}")
     return befunde
 
@@ -47,6 +45,19 @@ def erc(p, tmp):
         d = json.load(f)
     return [f"ERC {v.get('severity', '?')}: {v['description']} | {_orte(v)}"
             for s in d.get("sheets", []) for v in s.get("violations", [])]
+
+
+def ausschluesse(p):
+    """In KiCad ausgeschlossene Meldungen zählen als Befund (keine Ausnahmen)."""
+    pro = os.path.splitext(p.pcb)[0] + ".kicad_pro"
+    if not os.path.isfile(pro):
+        return []
+    with open(pro, encoding="utf-8") as f:
+        d = json.load(f)
+    drc = (d.get("board", {}).get("design_settings", {}).get("drc_exclusions") or [])
+    erc = (d.get("erc", {}).get("erc_exclusions") or [])
+    return ([f"DRC-Ausschluss in .kicad_pro: {a}" for a in drc] +
+            [f"ERC-Ausschluss in .kicad_pro: {a}" for a in erc])
 
 
 def zusatz(p):
@@ -65,7 +76,7 @@ def pruefen(p, neu_erzeugen=True):
     if neu_erzeugen:
         erzeugen(p)
     with tempfile.TemporaryDirectory() as tmp:
-        befunde = drc(p, tmp) + erc(p, tmp) + zusatz(p)
+        befunde = drc(p, tmp) + erc(p, tmp) + ausschluesse(p) + zusatz(p)
     teile = ["DRC"] + (["Parität", "ERC"] if p.sch else []) + (["Zusatz"] if p.pruefung else [])
     if befunde:
         print(f"[{p.name}] {len(befunde)} Befund(e) ({', '.join(teile)}):")

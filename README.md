@@ -43,9 +43,9 @@ KiCad wird gesucht über `KICAD_CLI`/`KICAD_PYTHON`, ein extrahiertes AppImage (
 - **Generator-Platinen** (`erzeugen = [...]`) sind die Ausnahme für echte parametrische Entwürfe (Raster,
   berechnete Geometrie). Dort ist das Skript die Quelle; die `.kicad_pcb` wird vor jedem `check`/`export`
   neu erzeugt und gehört nicht in Git.
-- **Prüfung ist streng:** Fehler und Warnungen aus DRC, Schaltplan-Parität und ERC brechen ab. Erlaubte Ausnahmen
-  gehören in die Projektdateien (Regeln in `.kicad_dru`, ausgeschlossene Meldungen und ERC-Pin-Matrix in
-  `.kicad_pro`), damit KiCad und Skript dasselbe melden. `export` schreibt nur bei sauberem `check`.
+- **Prüfung ist streng:** Fehler und Warnungen aus DRC, Schaltplan-Parität und ERC brechen ab. Ausnahmen gibt es
+  nicht: in KiCad ausgeschlossene Meldungen (`.kicad_pro`) zählen selbst als Befund. Befunde werden in der
+  Platine bzw. im Generator behoben; Fertigungsregeln stehen in `.kicad_dru`. `export` schreibt nur bei sauberem `check`.
 - **Ein Ursprung für alles:** Gerber, Bohrdaten, CPL und STEP beziehen sich auf die linke untere Ecke des Umrisses.
   Das Werkzeug setzt ihn in einer Arbeitskopie (`.pft-*`, wird danach gelöscht), in KiCad muss nichts gepflegt
   werden.
