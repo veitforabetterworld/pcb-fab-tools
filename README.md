@@ -1,8 +1,8 @@
 # pcb-fab-tools
 
 Gemeinsame Werkzeuge für meine KiCad-10-Projekte: Prüfung (DRC/ERC), Fertigungsdaten für JLCPCB, Panel,
-README-Bild und STEP für CAD-Teile (Python/build123d). Jedes Projekt bindet das Repo als Git-Submodul unter `tools/kicad` ein und
-beschreibt seine Platinen in einer `platinen.toml`. Im Projekt-Repo liegen nur Quellen; alles, was diese
+README-Bild sowie STEP und 3MF-Druckdateien für CAD-Teile (Python/build123d). Jedes Projekt bindet das Repo als
+Git-Submodul unter `tools/kicad` ein und beschreibt seine Platinen in einer `platinen.toml`. Im Projekt-Repo liegen nur Quellen; alles, was diese
 Werkzeuge erzeugen, landet im ignorierten Ordner `build/`.
 
 ## Einbinden
@@ -25,7 +25,7 @@ python tools/kicad/pft.py export [platine …]     # check, danach Fertigungsdat
 python tools/kicad/pft.py panel  [platine …]     # Panel + Gerber-ZIP nach build/<platine>/
 python tools/kicad/pft.py render [platine …]     # das eine README-Bild (readme_bild) neu rendern
 python tools/kicad/pft.py gen    [platine …]     # nur Generator-Platinen neu erzeugen
-python tools/kicad/pft.py step   [teil …]        # CAD-Teile aus [[step]] (Python/build123d) als STEP
+python tools/kicad/pft.py step   [teil …]        # CAD-Teile aus [[step]] (Python/build123d) als STEP/3MF
 ```
 
 Ohne Namen gilt ein Befehl für alle Platinen. `pft.py` läuft mit jedem Python 3.11+ und startet sich für alles,
@@ -35,6 +35,30 @@ KiCad wird gesucht über `KICAD_CLI`/`KICAD_PYTHON`, ein extrahiertes AppImage (
 `~/.local/share/kicad/squashfs-root`), die Windows-Installation unter `%LOCALAPPDATA%\Programs\KiCad` bzw.
 `%ProgramFiles%\KiCad` (neueste Version) oder den `PATH`. `pft.py step` braucht im aufrufenden Python die Pakete,
 die die Skripte importieren (meist `build123d`).
+
+## CAD-Teile: STEP und 3MF
+
+Jeder `[[step]]`-Eintrag ruft ein Python-Skript auf, mit einem `-o` je Format aus `formate` (Standard `["step"]`):
+`build/step/<name>.step` und/oder `build/3mf/<name>.3mf`. Das Skript erkennt das Format an der Endung.
+`PYTHONPATH` enthält `tools/kicad`, so dass das Skript die 3MF mit
+[`pcb_fab_tools/dreimf.py`](pcb_fab_tools/dreimf.py) schreiben kann:
+
+```python
+from pcb_fab_tools import dreimf
+dreimf.schreiben(datei, [
+    {"name": "gehaeuse",
+     "teile": [{"name": "schale", "form": schale, "filament": 1},        # build123d-Part
+               {"name": "dichtung", "form": dichtung, "filament": 2}],
+     "einstellungen": {"wall_generator": "arachne"}},                   # Bambu-/Orca-Schlüssel, nur dieses Objekt
+], filamente=[{"typ": "PETG", "farbe": "#2B2B2B"}, {"typ": "TPU", "farbe": "#E0E0E0"}])
+```
+
+Die 3MF ist für Bambu Studio / OrcaSlicer gemacht (Ziel: Bambu Lab H2D, Filament 1 und 2 auf den beiden
+Düsen): Filament je Teil, Einstellungen je Objekt, Profilnamen, Platte und Wischturm. Das Netz entsteht fein
+aus der B-Rep (0,005 mm Sehnenfehler), innere Luftkammern bleiben hohl; die Objekte werden in Druckrichtung
+nebeneinander aufs Bett gestellt. Andere Slicer lesen aus dem 3MF-Kern Geometrie, Objekt-/Teilnamen und
+Farben; für PrusaSlicer steht zusätzlich der Extruder je Teil in der Datei (dort wird jedes Teil ein eigenes
+Objekt; mit PrusaSlicer nicht geprüft).
 
 ## Grundsätze
 

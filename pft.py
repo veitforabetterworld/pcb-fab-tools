@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""pcb-fab-tools: Prüfung, Fertigungsdaten, Panel, Bilder und STEP für KiCad-10-Projekte.
+"""pcb-fab-tools: Prüfung, Fertigungsdaten, Panel, Bilder, STEP und 3MF für KiCad-10-Projekte.
 
   python tools/kicad/pft.py liste                  Platinen aus platinen.toml
   python tools/kicad/pft.py check  [platine …]     DRC (+ Parität, ERC, Zusatzprüfung)
@@ -7,7 +7,7 @@
   python tools/kicad/pft.py panel  [platine …]     Panel + Gerber-ZIP nach build/<platine>/
   python tools/kicad/pft.py render [platine …]     README-Bild (readme_bild) neu rendern
   python tools/kicad/pft.py gen    [platine …]     nur Generator-Platinen neu erzeugen
-  python tools/kicad/pft.py step   [teil …]        CAD-Teile aus [[step]] (Python/build123d) als STEP
+  python tools/kicad/pft.py step   [teil …]        CAD-Teile aus [[step]] (Python/build123d) als STEP/3MF
   python tools/kicad/pft.py hook                   pre-commit-Hook in diesem Klon einrichten
 
 Ohne Platinennamen gilt der Befehl für alle. Läuft mit jedem Python 3.11+; Befehle, die pcbnew brauchen,

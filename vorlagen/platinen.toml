@@ -28,7 +28,8 @@ readme_ansicht = "oben"        # oben, unten, iso
 # [platinen.beispiel.panel.stege]
 # standard = [["oben", 7.0], ["links", 15.0]]
 
-# [[step]]
+# [[step]]                     # CAD-Teil, siehe pcb_fab_tools/step.py und dreimf.py
 # skript = "gehaeuse/gehaeuse.py"
 # parameter = { teil = "deckel" }
 # name = "deckel"
+# formate = ["step", "3mf"]    # Standard ["step"]; 3MF nach build/3mf/<name>.3mf
