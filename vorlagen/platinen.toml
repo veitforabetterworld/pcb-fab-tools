@@ -28,7 +28,7 @@ readme_ansicht = "oben"        # oben, unten, iso
 # [platinen.beispiel.panel.stege]
 # standard = [["oben", 7.0], ["links", 15.0]]
 
-# [[stl]]
-# scad = "gehaeuse/gehaeuse.scad"
+# [[step]]
+# skript = "gehaeuse/gehaeuse.py"
 # parameter = { teil = "deckel" }
 # name = "deckel"

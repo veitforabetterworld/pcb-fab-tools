@@ -1,7 +1,7 @@
 # pcb-fab-tools
 
 Gemeinsame Werkzeuge für meine KiCad-10-Projekte: Prüfung (DRC/ERC), Fertigungsdaten für JLCPCB, Panel,
-README-Bild und STL aus OpenSCAD. Jedes Projekt bindet das Repo als Git-Submodul unter `tools/kicad` ein und
+README-Bild und STEP für CAD-Teile (Python/build123d). Jedes Projekt bindet das Repo als Git-Submodul unter `tools/kicad` ein und
 beschreibt seine Platinen in einer `platinen.toml`. Im Projekt-Repo liegen nur Quellen; alles, was diese
 Werkzeuge erzeugen, landet im ignorierten Ordner `build/`.
 
@@ -25,7 +25,7 @@ python tools/kicad/pft.py export [platine …]     # check, danach Fertigungsdat
 python tools/kicad/pft.py panel  [platine …]     # Panel + Gerber-ZIP nach build/<platine>/
 python tools/kicad/pft.py render [platine …]     # das eine README-Bild (readme_bild) neu rendern
 python tools/kicad/pft.py gen    [platine …]     # nur Generator-Platinen neu erzeugen
-python tools/kicad/pft.py stl    [teil …]        # OpenSCAD-Teile aus [[stl]] als STL
+python tools/kicad/pft.py step   [teil …]        # CAD-Teile aus [[step]] (Python/build123d) als STEP
 ```
 
 Ohne Namen gilt ein Befehl für alle Platinen. `pft.py` läuft mit jedem Python 3.11+ und startet sich für alles,
@@ -33,8 +33,8 @@ was `pcbnew` braucht, selbst im Python der KiCad-Installation neu.
 
 KiCad wird gesucht über `KICAD_CLI`/`KICAD_PYTHON`, ein extrahiertes AppImage (`KICAD_APPDIR` oder
 `~/.local/share/kicad/squashfs-root`), die Windows-Installation unter `%LOCALAPPDATA%\Programs\KiCad` bzw.
-`%ProgramFiles%\KiCad` (neueste Version) oder den `PATH`. OpenSCAD über `OPENSCAD`, den `PATH` oder
-`%ProgramFiles%\OpenSCAD`.
+`%ProgramFiles%\KiCad` (neueste Version) oder den `PATH`. `pft.py step` braucht im aufrufenden Python die Pakete,
+die die Skripte importieren (meist `build123d`).
 
 ## Grundsätze
 
@@ -75,7 +75,7 @@ LCSC-Teile die Mitte des Padfelds statt des Footprint-Ankers in die CPL.
 
 Siehe [`vorlagen/platinen.toml`](vorlagen/platinen.toml) und die Docstrings in
 [`pcb_fab_tools/konfig.py`](pcb_fab_tools/konfig.py), [`panel.py`](pcb_fab_tools/panel.py) und
-[`stl.py`](pcb_fab_tools/stl.py).
+[`step.py`](pcb_fab_tools/step.py).
 
 ## KiCad-10-Fallen (pcbnew)
 

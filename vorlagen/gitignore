@@ -1,5 +1,5 @@
 
-# pcb-fab-tools: erzeugte Dateien (python tools/kicad/pft.py export|panel|stl)
+# pcb-fab-tools: erzeugte Dateien (python tools/kicad/pft.py export|panel|step)
 build/
 .pft-*
 # KiCad: lokale Dateien

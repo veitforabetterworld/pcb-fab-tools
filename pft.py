@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""pcb-fab-tools: Prüfung, Fertigungsdaten, Panel, Bilder und STL für KiCad-10-Projekte.
+"""pcb-fab-tools: Prüfung, Fertigungsdaten, Panel, Bilder und STEP für KiCad-10-Projekte.
 
   python tools/kicad/pft.py liste                  Platinen aus platinen.toml
   python tools/kicad/pft.py check  [platine …]     DRC (+ Parität, ERC, Zusatzprüfung)
@@ -7,7 +7,7 @@
   python tools/kicad/pft.py panel  [platine …]     Panel + Gerber-ZIP nach build/<platine>/
   python tools/kicad/pft.py render [platine …]     README-Bild (readme_bild) neu rendern
   python tools/kicad/pft.py gen    [platine …]     nur Generator-Platinen neu erzeugen
-  python tools/kicad/pft.py stl    [teil …]        OpenSCAD-Teile aus [[stl]] als STL
+  python tools/kicad/pft.py step   [teil …]        CAD-Teile aus [[step]] (Python/build123d) als STEP
   python tools/kicad/pft.py hook                   pre-commit-Hook in diesem Klon einrichten
 
 Ohne Platinennamen gilt der Befehl für alle. Läuft mit jedem Python 3.11+; Befehle, die pcbnew brauchen,
@@ -22,7 +22,7 @@ import sys
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
 
-OHNE_PCBNEW = {"liste", "stl", "hook"}
+OHNE_PCBNEW = {"liste", "step", "hook"}
 
 
 def _utf8():
@@ -53,9 +53,9 @@ def _in_kicad_python():
 def main():
     _utf8()
     ap = argparse.ArgumentParser(prog="pft.py", description=__doc__.split("\n")[0])
-    ap.add_argument("befehl", choices=["liste", "check", "export", "panel", "render", "gen", "stl", "hook",
+    ap.add_argument("befehl", choices=["liste", "check", "export", "panel", "render", "gen", "step", "hook",
                                        "pre-commit"])
-    ap.add_argument("namen", nargs="*", help="Platinen (bzw. STL-Teile); leer = alle")
+    ap.add_argument("namen", nargs="*", help="Platinen (bzw. STEP-Teile); leer = alle")
     ap.add_argument("--ohne-pruefung", action="store_true", help="export: check überspringen")
     a = ap.parse_args()
 
@@ -68,9 +68,9 @@ def main():
             extra = [x for x, an in (("Schaltplan", p.sch), ("Panel", p.panel)) if an]
             print(f"{p.name:24} {os.path.relpath(p.pcb, repo):48} {art}{'; ' + ', '.join(extra) if extra else ''}")
         return 0
-    if a.befehl == "stl":
-        from pcb_fab_tools import stl
-        stl.erzeugen(repo, roh, a.namen)
+    if a.befehl == "step":
+        from pcb_fab_tools import step
+        step.erzeugen(repo, roh, a.namen)
         return 0
     if a.befehl == "hook":
         from pcb_fab_tools import haken

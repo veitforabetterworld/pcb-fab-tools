@@ -31,7 +31,7 @@ Aufbau (alle Schlüssel außer `pcb` sind optional):
     [platinen.name.drehung_lcsc]
     [platinen.name.panel]                   # siehe panel.py
 
-    [[stl]]                                 # siehe stl.py
+    [[step]]                                # siehe step.py
 """
 
 import fnmatch
