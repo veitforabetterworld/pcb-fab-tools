@@ -140,7 +140,7 @@ def ansicht(pcb, seite, pfad, breite=1600, hoehe=1200):
     if seite == "iso":
         args += ["--side", "top", "--perspective", "--rotate", "-40,0,-30", "--zoom", "0.9"]
     else:
-        args += ["--side", seite]
+        args += ["--side", seite, "--zoom", "0.9"]   # bei 1,0 schneidet kicad-cli den Platinenrand ab
     kicad.run(*args, "-o", pfad, pcb)
 
 
